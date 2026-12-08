@@ -43,7 +43,7 @@ TEAM = [
         "education": [
             ("Tertiary", "2025-2026", "Bachelor of Science in Mechanical Engineering, North Eastern Mindanao State University - Bislig Campus"),
             ("Secondary", "2023-2025", "Shielded Metal Arc Welding (SMAW), Tagbina National High School"),
-            ("Secondary", "2019-2023", "Kahayagan National High School"),
+            ("2019-2023", "Kahayagan National High School"),
             ("Primary", "2013-2019", "Kahayagan Elementary School"),
         ],
         "skills": [
@@ -66,7 +66,7 @@ TEAM = [
         "education": [
             ("Tertiary", "2025-2026", "Bachelor of Science in Mechanical Engineering, North Eastern Mindanao State University - Bislig Campus"),
             ("Secondary", "2023-2025", "Shielded Metal Arc Welding (SMAW), Tagbina National High School"),
-            ("Secondary", "2019-2023", "Kahayagan National High School"),
+            ("2019-2023", "Kahayagan National High School"),
             ("Primary", "2013-2019", "Kahayagan Elementary School"),
         ],
         "skills": [
@@ -88,9 +88,9 @@ TEAM = [
         "religion": "Roman Catholic",
         "education": [
             ("Tertiary", "2025-2026", "Bachelor of Science in Mechanical Engineering, North Eastern Mindanao State University - Bislig Campus"),
-            ("Tertiary", "2022-2025", "Bachelor of Science in Management Accounting, Caraga State University Cabadbaran Campus"),
+            ("2022-2025", "Bachelor of Science in Management Accounting, Caraga State University Cabadbaran Campus"),
             ("Secondary", "2019-2021", "Accountancy, Business and Management (ABM), Bayugan City Senior High School"),
-            ("Secondary", "2015-2019", "Sta Irene National High School"),
+            ("2015-2019", "Sta Irene National High School"),
             ("Primary", "2009-2015", "Sta Irene Central Elementary School"),
         ],
         "skills": [
