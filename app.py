@@ -35,7 +35,7 @@ TEAM = [
     {
         "name": "Dominic Ace Jamero",
         "role": "Logic & Core Programmer",
-        "photo": "dominic.jpg",
+        "photo": "dominic.jpg.jpeg",
         "birthdate": "April 18, 2007",
         "address": "Brgy. Kahayagan, Tagbina Surigao Del Sur",
         "civil": "Single",
@@ -58,7 +58,7 @@ TEAM = [
     {
         "name": "Elvin P. Luardo",
         "role": "UI/UX & Layout Lead",
-        "photo": "elvin.jpg",
+        "photo": "elvin.jpg.jpeg",
         "birthdate": "October 8, 2007",
         "address": "Brgy. Kahayagan, Tagbina Surigao Del Sur",
         "civil": "Single",
@@ -81,7 +81,7 @@ TEAM = [
     {
         "name": "Jazkay M. Caingles",
         "role": "Data, Deployment & QA Lead",
-        "photo": "jazkay.jpg",
+        "photo": "jazkay.jpg.jpeg",
         "birthdate": "November 6, 2002",
         "address": "Purok 18 Sta Irene Prosperidad Agusan Del Sur",
         "civil": "Single",
