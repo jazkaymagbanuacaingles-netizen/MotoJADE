@@ -1,5 +1,5 @@
 import os
-from datetime import date
+from datetime import date, timedelta
 
 import pandas as pd
 import streamlit as st
@@ -258,8 +258,18 @@ def validate(owner, plate, odometer, use_last, last_oil_km, last_tire_km,
     return errors
 
 
+def estimate_date(remaining_km, km_per_week, today):
+    """Estimate the calendar date when the remaining km will be used up."""
+    if remaining_km is None or km_per_week is None or km_per_week <= 0:
+        return None
+    if remaining_km <= 0:
+        return today
+    km_per_day = km_per_week / 7
+    return today + timedelta(days=int(remaining_km / km_per_day))
+
+
 def evaluate(model_row, odometer, last_oil_km=None, last_tire_km=None,
-             oil_date=None, battery_date=None):
+             oil_date=None, battery_date=None, km_per_week=0):
     """Compute the status of oil, tires, and battery for one motorcycle."""
     today = date.today()
 
@@ -273,6 +283,8 @@ def evaluate(model_row, odometer, last_oil_km=None, last_tire_km=None,
     return {
         "Oil": oil_status, "Oil Remaining (km)": oil_left,
         "Oil Due At (km)": oil_due, "Oil Months Left": oil_mo_left,
+        "Oil Est. Date": estimate_date(oil_left, km_per_week, today),
+        "Tires Est. Date": estimate_date(tire_left, km_per_week, today),
         "Tires": tire_s, "Tires Remaining (km)": tire_left, "Tires Due At (km)": tire_due,
         "Battery": batt_s, "Battery Remaining (months)": batt_left,
         "Overall": worst([oil_status, tire_s, batt_s]),
@@ -293,6 +305,79 @@ def month_text(remaining):
     if remaining <= 0:
         return f"Overdue by {abs(remaining)} months"
     return f"{remaining} months left"
+
+
+def fmt_date(d):
+    return d.strftime("%b %d, %Y")
+
+
+def progress_value(remaining, interval):
+    """Fraction (0 to 1) of a service interval already used."""
+    if remaining is None or pd.isna(interval) or interval <= 0:
+        return None
+    used = 1 - remaining / interval
+    return min(max(float(used), 0.0), 1.0)
+
+
+def schedule_table(row):
+    """Build a small table of the service intervals for one model."""
+    def num(value):
+        return None if pd.isna(value) else f"{value:,.0f}"
+
+    def interval(km, months):
+        parts = []
+        if num(km):
+            parts.append(f"{num(km)} km")
+        if num(months):
+            parts.append(f"{num(months)} months")
+        return "Every " + " or ".join(parts) if parts else "No data"
+
+    return pd.DataFrame({
+        "Part": ["Engine oil", "Tires", "Battery"],
+        "Service interval": [
+            interval(row["oil_km"], row["oil_months"]),
+            interval(row["tire_km"], None),
+            interval(None, row["battery_months"]),
+        ],
+        "Source": [row["source"]] * 3,
+    })
+
+
+def build_record(owner, plate, model, odometer, result):
+    """Turn an evaluation result into one row for the Records table."""
+    return {
+        "Owner": owner.strip(), "Plate": plate.strip().upper(),
+        "Model": model, "Odometer (km)": int(odometer),
+        "Oil": result["Oil"], "Oil Remaining (km)": result["Oil Remaining (km)"],
+        "Tires": result["Tires"], "Tires Remaining (km)": result["Tires Remaining (km)"],
+        "Battery": result["Battery"], "Battery Remaining (months)": result["Battery Remaining (months)"],
+        "Overall": result["Overall"], "Checked On": date.today().isoformat(),
+    }
+
+
+def sample_records(intervals):
+    """Create 5 demo motorcycles so the Dashboard is easy to show."""
+    names = list(intervals.index)
+    today = date.today()
+    cases = [
+        ("Demo Rider 1", "DEMO 001", 0, 8800, {}),
+        ("Demo Rider 2", "DEMO 002", 1, 12000, {}),
+        ("Demo Rider 3", "DEMO 003", 2, 9000, {
+            "last_oil_km": 5000, "last_tire_km": 4000,
+            "oil_date": today - timedelta(days=240),
+            "battery_date": today - timedelta(days=900)}),
+        ("Demo Rider 4", "DEMO 004", 3, 2500, {}),
+        ("Demo Rider 5", "DEMO 005", 4, 15000, {
+            "last_oil_km": 14000, "last_tire_km": 12000,
+            "oil_date": today - timedelta(days=30),
+            "battery_date": today - timedelta(days=120)}),
+    ]
+    records = []
+    for owner, plate, index, odometer, extra in cases:
+        model = names[index % len(names)]
+        result = evaluate(intervals.loc[model], odometer, **extra)
+        records.append(build_record(owner, plate, model, odometer, result))
+    return records
 
 
 def tile(title, status, main, sub):
@@ -396,6 +481,12 @@ with tab_check:
     model = col_c.selectbox("Motorcycle model", list(intervals.index))
     odometer = col_d.number_input("Current odometer (km)", min_value=0, step=100)
 
+    col_e, _ = st.columns(2)
+    km_per_week = col_e.number_input("Average riding per week (km)", min_value=0, value=100, step=10)
+
+    with st.expander("View service schedule for this model"):
+        st.dataframe(schedule_table(intervals.loc[model]), hide_index=True, use_container_width=True)
+
     with st.expander("Optional: I know my last service details (more accurate)"):
         use_last = st.checkbox("Use my last service details")
         o1, o2 = st.columns(2)
@@ -415,9 +506,9 @@ with tab_check:
             row = intervals.loc[model]
             if use_last:
                 result = evaluate(row, odometer, last_oil_km, last_tire_km,
-                                  oil_date, battery_date)
+                                  oil_date, battery_date, km_per_week)
             else:
-                result = evaluate(row, odometer)
+                result = evaluate(row, odometer, km_per_week=km_per_week)
 
             overall = result["Overall"]
             bg, fg = STATUS_COLORS[overall]
@@ -432,30 +523,40 @@ with tab_check:
 
             t1c, t2c, t3c = st.columns(3)
             with t1c:
-                oil_sub = f"Due at {result['Oil Due At (km)']:,.0f} km" if result["Oil Due At (km)"] is not None else ""
+                oil_parts = []
+                if result["Oil Due At (km)"] is not None:
+                    oil_parts.append(f"Due at {result['Oil Due At (km)']:,.0f} km")
+                if result["Oil Est. Date"] is not None:
+                    oil_parts.append(f"Est. {fmt_date(result['Oil Est. Date'])}")
                 if result["Oil Months Left"] is not None:
-                    oil_sub += f" | {month_text(result['Oil Months Left'])}"
-                tile("Engine Oil", result["Oil"], km_text(result["Oil Remaining (km)"]), oil_sub)
+                    oil_parts.append(month_text(result["Oil Months Left"]))
+                tile("Engine Oil", result["Oil"], km_text(result["Oil Remaining (km)"]), " | ".join(oil_parts))
+                bar = progress_value(result["Oil Remaining (km)"], row["oil_km"])
+                if bar is not None:
+                    st.progress(bar, text=f"{bar * 100:.0f}% of oil interval used")
             with t2c:
-                tire_sub = f"Due at {result['Tires Due At (km)']:,.0f} km" if result["Tires Due At (km)"] is not None else ""
-                tile("Tires", result["Tires"], km_text(result["Tires Remaining (km)"]), tire_sub)
+                tire_parts = []
+                if result["Tires Due At (km)"] is not None:
+                    tire_parts.append(f"Due at {result['Tires Due At (km)']:,.0f} km")
+                if result["Tires Est. Date"] is not None:
+                    tire_parts.append(f"Est. {fmt_date(result['Tires Est. Date'])}")
+                tile("Tires", result["Tires"], km_text(result["Tires Remaining (km)"]), " | ".join(tire_parts))
+                bar = progress_value(result["Tires Remaining (km)"], row["tire_km"])
+                if bar is not None:
+                    st.progress(bar, text=f"{bar * 100:.0f}% of tire interval used")
             with t3c:
                 tile("Battery", result["Battery"], month_text(result["Battery Remaining (months)"]),
                      "Open the optional section above and enter the install date" if result["Battery"] == "No data" else "")
+                bar = progress_value(result["Battery Remaining (months)"], row["battery_months"])
+                if bar is not None:
+                    st.progress(bar, text=f"{bar * 100:.0f}% of battery life used")
 
             if "PLACEHOLDER" in str(row["source"]).upper():
                 st.warning("The intervals for this model are placeholders. "
                            "Replace them with the values in the owner's manual.")
             st.caption(f"Source of intervals: {row['source']}")
 
-            st.session_state.records.append({
-                "Owner": owner.strip(), "Plate": plate.strip().upper(),
-                "Model": model, "Odometer (km)": int(odometer),
-                "Oil": result["Oil"], "Oil Remaining (km)": result["Oil Remaining (km)"],
-                "Tires": result["Tires"], "Tires Remaining (km)": result["Tires Remaining (km)"],
-                "Battery": result["Battery"], "Battery Remaining (months)": result["Battery Remaining (months)"],
-                "Overall": overall, "Checked On": date.today().isoformat(),
-            })
+            st.session_state.records.append(build_record(owner, plate, model, odometer, result))
             st.success("Saved to Records.")
 
 # ---------------------------------------------------------------
@@ -463,6 +564,9 @@ with tab_check:
 # ---------------------------------------------------------------
 with tab_dash:
     st.subheader("Dashboard")
+    if st.button("Load sample data (for demo)"):
+        st.session_state.records.extend(sample_records(intervals))
+        st.rerun()
     df = pd.DataFrame(st.session_state.records, columns=RECORD_COLUMNS)
 
     if df.empty:
@@ -564,4 +668,5 @@ st.markdown(
     "<div class='mj-footer'>MotoJade | BES 212 Final Project | NEMSU Bislig Campus</div>",
     unsafe_allow_html=True,
 )
+
 
