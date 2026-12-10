@@ -35,14 +35,14 @@ TEAM = [
     {
         "name": "Dominic Ace Jamero",
         "role": "Logic & Core Programmer",
-        "photo": "dominic.jpg.jpeg",
+        "photo": "dominic.jpg",
         "birthdate": "April 18, 2007",
         "address": "Brgy. Kahayagan, Tagbina Surigao Del Sur",
         "civil": "Single",
         "religion": "Roman Catholic",
         "education": [
             ("Tertiary", "2025-2026", "Bachelor of Science in Mechanical Engineering, North Eastern Mindanao State University - Bislig Campus"),
-            ("Secondary", "2023-2025", "Science, Technology, Engineering, and Mathematics (STEM), Tagbina National High School"),
+            ("Secondary", "2023-2025", "Shielded Metal Arc Welding (SMAW), Tagbina National High School"),
             ("Secondary", "2019-2023", "Kahayagan National High School"),
             ("Primary", "2013-2019", "Kahayagan Elementary School"),
         ],
@@ -58,14 +58,14 @@ TEAM = [
     {
         "name": "Elvin P. Luardo",
         "role": "UI/UX & Layout Lead",
-        "photo": "elvin.jpg.jpeg",
-        "birthdate": "April 8, 2007",
+        "photo": "elvin.jpg",
+        "birthdate": "October 8, 2007",
         "address": "Brgy. Kahayagan, Tagbina Surigao Del Sur",
         "civil": "Single",
         "religion": "Roman Catholic",
         "education": [
             ("Tertiary", "2025-2026", "Bachelor of Science in Mechanical Engineering, North Eastern Mindanao State University - Bislig Campus"),
-            ("Secondary", "2023-2025", "Humanities and Social Sciences (HUMSS), Tagbina National High School"),
+            ("Secondary", "2023-2025", "Shielded Metal Arc Welding (SMAW), Tagbina National High School"),
             ("Secondary", "2019-2023", "Kahayagan National High School"),
             ("Primary", "2013-2019", "Kahayagan Elementary School"),
         ],
@@ -81,7 +81,7 @@ TEAM = [
     {
         "name": "Jazkay M. Caingles",
         "role": "Data, Deployment & QA Lead",
-        "photo": "jazkay.jpg.jpeg",
+        "photo": "jazkay.jpg",
         "birthdate": "November 6, 2002",
         "address": "Purok 18 Sta Irene Prosperidad Agusan Del Sur",
         "civil": "Single",
@@ -115,19 +115,14 @@ def inject_css():
     st.markdown(
         """
         <style>
-        .block-container {padding-top: 1.5rem; max-width: 1200px;}
+        .block-container {padding-top: 1.2rem; max-width: 1100px;}
         .mj-hero {
             background: linear-gradient(135deg, #111111 0%, #2b0000 60%, #7a0000 100%);
-            border-radius: 14px; padding: 22px 26px; color: #ffffff;
+            border-radius: 14px; padding: 18px 24px; color: #ffffff;
             border-bottom: 5px solid #e10600;
         }
-        .mj-hero h2 {margin: 0 0 6px 0; color: #ffffff; font-size: 1.6rem;}
-        .mj-hero p {margin: 0; color: #e9e9e9; font-size: 1rem;}
-        .mj-chip {
-            display: inline-block; background: #e10600; color: #ffffff;
-            border-radius: 999px; padding: 3px 12px; margin: 10px 8px 0 0;
-            font-size: 0.8rem; font-weight: 600;
-        }
+        .mj-hero h3 {margin: 0 0 4px 0; color: #ffffff; font-size: 1.35rem;}
+        .mj-hero p {margin: 0; color: #e9e9e9; font-size: 0.95rem;}
         div[data-testid="stMetric"] {
             background: #ffffff; border: 1px solid #e3e3e3;
             border-left: 6px solid #e10600; border-radius: 10px;
@@ -135,7 +130,23 @@ def inject_css():
         }
         div[data-testid="stMetric"] label, div[data-testid="stMetric"] div {color: #111111 !important;}
         button[data-baseweb="tab"] {font-weight: 700; font-size: 1rem;}
-        .mj-name {font-size: 1.5rem; font-weight: 800; margin: 0;}
+        .mj-banner {
+            border-radius: 10px; padding: 14px 18px; margin: 14px 0 10px 0;
+            font-size: 1.05rem; font-weight: 700;
+        }
+        .mj-tile {
+            background: #ffffff; border: 1px solid #e3e3e3; border-radius: 12px;
+            padding: 14px 16px; box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+            border-top: 6px solid #cccccc; min-height: 150px;
+        }
+        .mj-tile .t-title {font-weight: 800; color: #111111; font-size: 1.05rem;}
+        .mj-tile .t-badge {
+            display: inline-block; border-radius: 999px; padding: 2px 12px;
+            font-size: 0.8rem; font-weight: 700; margin: 6px 0;
+        }
+        .mj-tile .t-main {font-size: 1.25rem; font-weight: 800; color: #111111; margin-top: 4px;}
+        .mj-tile .t-sub {font-size: 0.85rem; color: #555555; margin-top: 2px;}
+        .mj-name {font-size: 1.4rem; font-weight: 800; margin: 0;}
         .mj-role {
             display: inline-block; background: #111111; color: #ffffff;
             border-left: 4px solid #e10600; padding: 3px 12px; border-radius: 4px;
@@ -147,8 +158,6 @@ def inject_css():
             color: #ffffff; display: flex; align-items: center;
             justify-content: center; font-size: 3rem; font-weight: 800;
         }
-        .mj-label {font-weight: 700; color: #e10600; text-transform: uppercase;
-            font-size: 0.78rem; letter-spacing: 0.06em; margin: 14px 0 4px 0;}
         .mj-footer {text-align: center; color: #888888; font-size: 0.8rem; margin-top: 30px;}
         </style>
         """,
@@ -189,20 +198,28 @@ def months_between(start, end):
 
 
 def km_status(current_km, last_km, interval_km):
-    """Return (status, km remaining) for a part serviced by distance."""
+    """Return (status, km remaining, due-at km) for a part serviced by distance.
+
+    If the last service reading is unknown (None), the next service is the
+    next multiple of the interval above the current odometer.
+    """
     if pd.isna(interval_km) or interval_km <= 0:
-        return "No data", None
-    remaining = last_km + interval_km - current_km
+        return "No data", None, None
+    if last_km is None:
+        due_at = (current_km // interval_km + 1) * interval_km
+    else:
+        due_at = last_km + interval_km
+    remaining = due_at - current_km
     if remaining <= 0:
-        return "Overdue", remaining
+        return "Overdue", remaining, due_at
     elif remaining <= KM_WARN:
-        return "Due Soon", remaining
-    return "OK", remaining
+        return "Due Soon", remaining, due_at
+    return "OK", remaining, due_at
 
 
 def month_status(last_date, interval_months, today):
     """Return (status, months remaining) for a part serviced by time."""
-    if pd.isna(interval_months) or interval_months <= 0:
+    if last_date is None or pd.isna(interval_months) or interval_months <= 0:
         return "No data", None
     remaining = interval_months - months_between(last_date, today)
     if remaining <= 0:
@@ -217,46 +234,78 @@ def worst(statuses):
     return max(statuses, key=lambda s: STATUS_ORDER[s])
 
 
-def validate(owner, plate, odometer, last_oil_km, last_tire_km,
+def validate(owner, plate, odometer, use_last, last_oil_km, last_tire_km,
              oil_date, battery_date):
     """Return a list of error messages (empty list = all good)."""
     errors = []
     if not owner.strip():
-        errors.append("Owner name is blank.")
+        errors.append("Please enter the owner's name.")
     if not plate.strip():
-        errors.append("Plate number is blank.")
-    if odometer < 0 or last_oil_km < 0 or last_tire_km < 0:
-        errors.append("Odometer readings cannot be negative.")
-    if odometer == 0:
+        errors.append("Please enter the plate number.")
+    if odometer < 0:
+        errors.append("The odometer cannot be negative.")
+    elif odometer == 0:
         errors.append("Please enter the current odometer reading.")
-    if last_oil_km > odometer:
-        errors.append("Last oil change reading is higher than the odometer.")
-    if last_tire_km > odometer:
-        errors.append("Last tire change reading is higher than the odometer.")
-    if oil_date > date.today() or battery_date > date.today():
-        errors.append("Service dates cannot be in the future.")
+    if use_last:
+        if last_oil_km < 0 or last_tire_km < 0:
+            errors.append("Service readings cannot be negative.")
+        if last_oil_km > odometer:
+            errors.append("Last oil change reading is higher than the odometer.")
+        if last_tire_km > odometer:
+            errors.append("Last tire change reading is higher than the odometer.")
+        if oil_date > date.today() or battery_date > date.today():
+            errors.append("Service dates cannot be in the future.")
     return errors
 
 
-def evaluate(model_row, odometer, last_oil_km, last_tire_km,
-             oil_date, battery_date):
+def evaluate(model_row, odometer, last_oil_km=None, last_tire_km=None,
+             oil_date=None, battery_date=None):
     """Compute the status of oil, tires, and battery for one motorcycle."""
     today = date.today()
 
     # Oil: whichever comes first (distance or time)
-    oil_km_s, oil_km_left = km_status(odometer, last_oil_km, model_row["oil_km"])
-    oil_mo_s, _ = month_status(oil_date, model_row["oil_months"], today)
+    oil_km_s, oil_left, oil_due = km_status(odometer, last_oil_km, model_row["oil_km"])
+    oil_mo_s, oil_mo_left = month_status(oil_date, model_row["oil_months"], today)
+    tire_s, tire_left, tire_due = km_status(odometer, last_tire_km, model_row["tire_km"])
+    batt_s, batt_left = month_status(battery_date, model_row["battery_months"], today)
+
     oil_status = worst([oil_km_s, oil_mo_s])
-
-    tire_status, tire_left = km_status(odometer, last_tire_km, model_row["tire_km"])
-    batt_status, batt_left = month_status(battery_date, model_row["battery_months"], today)
-
     return {
-        "Oil": oil_status, "Oil Remaining (km)": oil_km_left,
-        "Tires": tire_status, "Tires Remaining (km)": tire_left,
-        "Battery": batt_status, "Battery Remaining (months)": batt_left,
-        "Overall": worst([oil_status, tire_status, batt_status]),
+        "Oil": oil_status, "Oil Remaining (km)": oil_left,
+        "Oil Due At (km)": oil_due, "Oil Months Left": oil_mo_left,
+        "Tires": tire_s, "Tires Remaining (km)": tire_left, "Tires Due At (km)": tire_due,
+        "Battery": batt_s, "Battery Remaining (months)": batt_left,
+        "Overall": worst([oil_status, tire_s, batt_s]),
     }
+
+
+def km_text(remaining):
+    if remaining is None:
+        return "No interval data"
+    if remaining <= 0:
+        return f"Overdue by {abs(remaining):,.0f} km"
+    return f"{remaining:,.0f} km left"
+
+
+def month_text(remaining):
+    if remaining is None:
+        return "Add install date to check"
+    if remaining <= 0:
+        return f"Overdue by {abs(remaining)} months"
+    return f"{remaining} months left"
+
+
+def tile(title, status, main, sub):
+    """Draw one colored status tile (Oil / Tires / Battery)."""
+    bg, fg = STATUS_COLORS[status]
+    st.markdown(
+        f"<div class='mj-tile' style='border-top-color:{fg};'>"
+        f"<div class='t-title'>{title}</div>"
+        f"<span class='t-badge' style='background:{bg};color:{fg};'>{status}</span>"
+        f"<div class='t-main'>{main}</div>"
+        f"<div class='t-sub'>{sub}</div></div>",
+        unsafe_allow_html=True,
+    )
 
 
 def initials(name):
@@ -286,19 +335,14 @@ def show_member(member):
                     f"**Civil Status:** {member['civil']}  \n"
                     f"**Religion:** {member['religion']}"
                 )
+            st.markdown(f"**Hobbies:** {member['hobbies']}")
 
-        col_edu, col_skill = st.columns(2)
-        with col_edu:
-            st.markdown("<div class='mj-label'>Education</div>", unsafe_allow_html=True)
+        with st.expander("Education"):
             for level, years, school in member["education"]:
                 st.markdown(f"**{level}** ({years})  \n{school}")
-        with col_skill:
-            st.markdown("<div class='mj-label'>Skills</div>", unsafe_allow_html=True)
+        with st.expander("Skills"):
             for title, detail in member["skills"]:
                 st.markdown(f"**{title}**" + (f": {detail}" if detail else ""))
-
-        st.markdown("<div class='mj-label'>Hobbies</div>", unsafe_allow_html=True)
-        st.write(member["hobbies"])
 
 
 # ---------------------------------------------------------------
@@ -323,10 +367,9 @@ with head_text:
     st.markdown(
         """
         <div class='mj-hero'>
-            <h2>Motorcycle Maintenance Tracker</h2>
-            <p>Enter your motorcycle model and odometer. MotoJade tells you when
-            your oil, tires, and battery need service, based on the owner's manual.</p>
-            <span class='mj-chip'>Oil</span><span class='mj-chip'>Tires</span><span class='mj-chip'>Battery</span>
+            <h3>Know when your motorcycle needs service</h3>
+            <p>Pick your model, enter your odometer, and get your oil, tire,
+            and battery schedule based on the owner's manual.</p>
         </div>
         """,
         unsafe_allow_html=True,
@@ -336,12 +379,87 @@ if intervals is None:
     st.error("intervals.csv was not found. Add it to the same folder as app.py.")
     st.stop()
 
-tab_dash, tab_check, tab_records, tab_team = st.tabs(
-    ["Dashboard", "Check Motorcycle", "Records", "About Team"]
+tab_check, tab_dash, tab_records, tab_team = st.tabs(
+    ["Check Motorcycle", "Dashboard", "Records", "About Team"]
 )
 
 # ---------------------------------------------------------------
-# Tab 1: Dashboard
+# Tab 1: Check Motorcycle (data entry)
+# ---------------------------------------------------------------
+with tab_check:
+    st.subheader("Check your motorcycle")
+
+    col_a, col_b = st.columns(2)
+    owner = col_a.text_input("Owner name")
+    plate = col_b.text_input("Plate number")
+    col_c, col_d = st.columns(2)
+    model = col_c.selectbox("Motorcycle model", list(intervals.index))
+    odometer = col_d.number_input("Current odometer (km)", min_value=0, step=100)
+
+    with st.expander("Optional: I know my last service details (more accurate)"):
+        use_last = st.checkbox("Use my last service details")
+        o1, o2 = st.columns(2)
+        last_oil_km = o1.number_input("Odometer at last oil change (km)", min_value=0, step=100)
+        oil_date = o2.date_input("Date of last oil change", value=date.today())
+        t1, t2 = st.columns(2)
+        last_tire_km = t1.number_input("Odometer at last tire change (km)", min_value=0, step=100)
+        battery_date = t2.date_input("Date battery was installed", value=date.today())
+
+    if st.button("Check my motorcycle", type="primary"):
+        errors = validate(owner, plate, odometer, use_last, last_oil_km,
+                          last_tire_km, oil_date, battery_date)
+        if errors:
+            for message in errors:
+                st.error(message)
+        else:
+            row = intervals.loc[model]
+            if use_last:
+                result = evaluate(row, odometer, last_oil_km, last_tire_km,
+                                  oil_date, battery_date)
+            else:
+                result = evaluate(row, odometer)
+
+            overall = result["Overall"]
+            bg, fg = STATUS_COLORS[overall]
+            needs = [p for p in ["Oil", "Tires", "Battery"]
+                     if result[p] in ("Overdue", "Due Soon")]
+            headline = ("Needs attention: " + ", ".join(needs)) if needs else "Everything looks good"
+            st.markdown(
+                f"<div class='mj-banner' style='background:{bg};color:{fg};'>"
+                f"{plate.strip().upper()} &middot; {model} &middot; {headline}</div>",
+                unsafe_allow_html=True,
+            )
+
+            t1c, t2c, t3c = st.columns(3)
+            with t1c:
+                oil_sub = f"Due at {result['Oil Due At (km)']:,.0f} km" if result["Oil Due At (km)"] is not None else ""
+                if result["Oil Months Left"] is not None:
+                    oil_sub += f" | {month_text(result['Oil Months Left'])}"
+                tile("Engine Oil", result["Oil"], km_text(result["Oil Remaining (km)"]), oil_sub)
+            with t2c:
+                tire_sub = f"Due at {result['Tires Due At (km)']:,.0f} km" if result["Tires Due At (km)"] is not None else ""
+                tile("Tires", result["Tires"], km_text(result["Tires Remaining (km)"]), tire_sub)
+            with t3c:
+                tile("Battery", result["Battery"], month_text(result["Battery Remaining (months)"]),
+                     "Open the optional section above and enter the install date" if result["Battery"] == "No data" else "")
+
+            if "PLACEHOLDER" in str(row["source"]).upper():
+                st.warning("The intervals for this model are placeholders. "
+                           "Replace them with the values in the owner's manual.")
+            st.caption(f"Source of intervals: {row['source']}")
+
+            st.session_state.records.append({
+                "Owner": owner.strip(), "Plate": plate.strip().upper(),
+                "Model": model, "Odometer (km)": int(odometer),
+                "Oil": result["Oil"], "Oil Remaining (km)": result["Oil Remaining (km)"],
+                "Tires": result["Tires"], "Tires Remaining (km)": result["Tires Remaining (km)"],
+                "Battery": result["Battery"], "Battery Remaining (months)": result["Battery Remaining (months)"],
+                "Overall": overall, "Checked On": date.today().isoformat(),
+            })
+            st.success("Saved to Records.")
+
+# ---------------------------------------------------------------
+# Tab 2: Dashboard
 # ---------------------------------------------------------------
 with tab_dash:
     st.subheader("Dashboard")
@@ -362,68 +480,11 @@ with tab_dash:
         )
         st.bar_chart(counts)
 
-        st.markdown("**Priority units (most urgent first)**")
+        st.markdown("**Most urgent first**")
         priority = df.copy()
         priority["rank"] = priority["Overall"].map(STATUS_ORDER)
         priority = priority.sort_values("rank", ascending=False).drop(columns="rank")
         st.dataframe(style_status(priority), use_container_width=True, hide_index=True)
-
-# ---------------------------------------------------------------
-# Tab 2: Check Motorcycle (data entry)
-# ---------------------------------------------------------------
-with tab_check:
-    st.subheader("Check a motorcycle")
-
-    with st.form("check_form"):
-        col_a, col_b = st.columns(2)
-        owner = col_a.text_input("Owner name")
-        plate = col_b.text_input("Plate number")
-        model = st.selectbox("Motorcycle model", list(intervals.index))
-        odometer = st.number_input("Current odometer (km)", min_value=0, step=100)
-
-        st.markdown("**Last service records**")
-        c1, c2 = st.columns(2)
-        last_oil_km = c1.number_input("Odometer at last oil change (km)", min_value=0, step=100)
-        oil_date = c2.date_input("Date of last oil change", value=date.today())
-        c3, c4 = st.columns(2)
-        last_tire_km = c3.number_input("Odometer at last tire change (km)", min_value=0, step=100)
-        battery_date = c4.date_input("Date battery was installed", value=date.today())
-
-        submitted = st.form_submit_button("Check & Save")
-
-    if submitted:
-        errors = validate(owner, plate, odometer, last_oil_km,
-                          last_tire_km, oil_date, battery_date)
-        if errors:
-            for message in errors:
-                st.error(message)
-        else:
-            row = intervals.loc[model]
-            result = evaluate(row, odometer, last_oil_km, last_tire_km,
-                              oil_date, battery_date)
-
-            if "PLACEHOLDER" in str(row["source"]).upper():
-                st.warning(
-                    "The intervals for this model are placeholders. "
-                    "Replace them with the values in the owner's manual."
-                )
-
-            icon = {"OK": "✅", "Due Soon": "⚠️", "Overdue": "🛑", "No data": "❔"}
-            st.success(f"{model} ({plate.strip().upper()}): overall status {icon[result['Overall']]} {result['Overall']}")
-
-            m1, m2, m3 = st.columns(3)
-            m1.metric("Oil", result["Oil"], None if result["Oil Remaining (km)"] is None else f"{result['Oil Remaining (km)']:,.0f} km left")
-            m2.metric("Tires", result["Tires"], None if result["Tires Remaining (km)"] is None else f"{result['Tires Remaining (km)']:,.0f} km left")
-            m3.metric("Battery", result["Battery"], None if result["Battery Remaining (months)"] is None else f"{result['Battery Remaining (months)']} months left")
-            st.caption(f"Source of intervals: {row['source']}")
-
-            record = {
-                "Owner": owner.strip(), "Plate": plate.strip().upper(),
-                "Model": model, "Odometer (km)": int(odometer),
-                "Checked On": date.today().isoformat(),
-            }
-            record.update(result)
-            st.session_state.records.append(record)
 
 # ---------------------------------------------------------------
 # Tab 3: Records (search, filter, CSV export/import)
@@ -432,9 +493,10 @@ with tab_records:
     st.subheader("Records")
     df = pd.DataFrame(st.session_state.records, columns=RECORD_COLUMNS)
 
-    search = st.text_input("Search owner, plate, or model")
-    status_filter = st.multiselect(
-        "Filter by overall status", ["OK", "Due Soon", "Overdue", "No data"]
+    f1, f2 = st.columns(2)
+    search = f1.text_input("Search owner, plate, or model")
+    status_filter = f2.multiselect(
+        "Filter by status", ["OK", "Due Soon", "Overdue", "No data"]
     )
 
     shown = df
@@ -466,21 +528,21 @@ with tab_records:
             st.session_state.records = []
             st.rerun()
 
-    st.markdown("**Reload saved records**")
-    uploaded = st.file_uploader("Upload a MotoJade CSV", type="csv")
-    if uploaded is not None:
-        try:
-            loaded = pd.read_csv(uploaded)
-            missing = [c for c in RECORD_COLUMNS if c not in loaded.columns]
-            if missing:
-                st.error("This CSV is missing columns: " + ", ".join(missing))
-            elif st.button("Load these records"):
-                loaded = loaded[RECORD_COLUMNS].astype(object).where(loaded.notna(), None)
-                st.session_state.records.extend(loaded.to_dict("records"))
-                st.success(f"Loaded {len(loaded)} records.")
-                st.rerun()
-        except Exception:
-            st.error("Could not read that file. Please upload a valid CSV.")
+    with st.expander("Load saved records from a CSV"):
+        uploaded = st.file_uploader("Upload a MotoJade CSV", type="csv")
+        if uploaded is not None:
+            try:
+                loaded = pd.read_csv(uploaded)
+                missing = [c for c in RECORD_COLUMNS if c not in loaded.columns]
+                if missing:
+                    st.error("This CSV is missing columns: " + ", ".join(missing))
+                elif st.button("Load these records"):
+                    loaded = loaded[RECORD_COLUMNS].astype(object).where(loaded.notna(), None)
+                    st.session_state.records.extend(loaded.to_dict("records"))
+                    st.success(f"Loaded {len(loaded)} records.")
+                    st.rerun()
+            except Exception:
+                st.error("Could not read that file. Please upload a valid CSV.")
 
 # ---------------------------------------------------------------
 # Tab 4: About Team
@@ -495,11 +557,11 @@ with tab_team:
     for member in TEAM:
         show_member(member)
 
-    st.markdown("**Supported motorcycles**")
-    st.write(", ".join(intervals.index))
+    with st.expander("Supported motorcycles"):
+        st.write(", ".join(intervals.index))
 
 st.markdown(
     "<div class='mj-footer'>MotoJade | BES 212 Final Project | NEMSU Bislig Campus</div>",
     unsafe_allow_html=True,
 )
- 
+
