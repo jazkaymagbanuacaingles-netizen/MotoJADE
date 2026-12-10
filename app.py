@@ -67,7 +67,7 @@ TEAM = [
         "religion": "Roman Catholic",
         "education": [
             ("Tertiary", "2025-2026", "Bachelor of Science in Mechanical Engineering, North Eastern Mindanao State University - Bislig Campus"),
-            ("Secondary", "2023-2025", "Science, Technology, Engineering, and Mathematics(STEM), Tagbina National High School"),
+            ("Secondary", "2023-2025", "Science, Technology, Engineering, and Mathematics (STEM), Tagbina National High School"),
             ("Secondary", "2019-2023", "Kahayagan National High School"),
             ("Primary", "2013-2019", "Kahayagan Elementary School"),
         ],
