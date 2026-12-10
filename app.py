@@ -36,7 +36,7 @@ TEAM = [
     {
         "name": "Jazkay M. Caingles",
         "role": "Logic & Core Programmer",
-        "photo": "jazkay.jpg",
+        "photo": "jazkay.jpg.jpeg",
         "birthdate": "November 6, 2002",
         "address": "Purok 18 Sta Irene Prosperidad Agusan Del Sur",
         "civil": "Single",
